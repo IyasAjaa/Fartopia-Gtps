@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FarTopia Admin</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark; --o:#ff8a1f; --bg:#120a05; --t:#fff3e6; --m:#d9b99a; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{margin:0; min-height:100%; font-family:"Nunito",system-ui,sans-serif; font-weight:600; color:var(--t); background:radial-gradient(ellipse at 50% 0,#4a2208,transparent 60%),var(--bg)}
+.wrap{max-width:900px; margin:0 auto; padding:18px 16px 48px}
+.brand{font-family:"Luckiest Guy",sans-serif; font-size:30px; letter-spacing:2px; color:#fff; -webkit-text-stroke:.14em var(--o); paint-order:stroke fill; text-shadow:0 .06em 0 #7a3a00}
+.sub{display:inline-block; margin-left:8px; padding:2px 10px; font-family:"Lilita One",sans-serif; font-size:14px; background:var(--o); color:#1a0c06; border:2px solid #000; border-radius:6px; vertical-align:middle}
+.card{padding:14px; margin-top:14px; background:rgba(18,10,5,.9); border:3px solid #000; border-radius:14px; box-shadow:0 4px 0 #c96f00,0 0 0 2px var(--o)}
+h2{margin:0 0 10px; font-family:"Lilita One",sans-serif; font-weight:400; font-size:20px; color:#ffd23a}
+.stats{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:14px}
+.stat{padding:10px; text-align:center; background:rgba(18,10,5,.9); border:2px solid #000; border-radius:10px; box-shadow:0 3px 0 #c96f00,0 0 0 2px var(--o)}
+.stat b{display:block; font-family:"Lilita One",sans-serif; font-weight:400; font-size:24px; color:#ffd23a}
+.stat span{font-size:13px; color:var(--m)}
+textarea,input{width:100%; padding:11px 12px; font:inherit; font-size:15px; color:#fff; background:#0d0603; border:2px solid var(--o); border-radius:10px}
+textarea{resize:vertical}
+textarea:focus,input:focus,button:focus-visible{outline:3px solid #fff; outline-offset:2px}
+.btn{padding:9px 16px; font:inherit; font-weight:800; font-size:14px; color:#fff; cursor:pointer; background:linear-gradient(160deg,#ffa52e,#d95f00); border:2px solid #000; border-radius:10px; text-shadow:0 1px 0 #000}
+.btn.ghost{background:#0d0603; border-color:var(--o)}
+.row{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center}
+.msg{min-height:1.2em; margin-top:8px; font-size:14px; font-weight:800}
+.err{color:#ff7a6b}.ok{color:#9be58f}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 10px}
+.tab{padding:6px 14px; font:inherit; font-weight:800; font-size:13px; color:#fff; cursor:pointer; background:#0d0603; border:2px solid var(--o); border-radius:999px}
+.tab[aria-pressed=true]{background:var(--o); color:#1a0c06}
+.order{padding:14px; margin-top:10px; background:rgba(18,10,5,.9); border:2px solid rgba(255,138,31,.7); border-left:6px solid var(--o); border-radius:12px}
+.order.s-diproses{border-left-color:#4db3ff}.order.s-selesai{border-left-color:#4cd964}.order.s-ditolak{border-left-color:#ff5a4d;opacity:.75}
+.order h3{margin:0; font-family:"Lilita One",sans-serif; font-weight:400; font-size:18px}
+.price{font-weight:800; color:#ffb21f}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin:8px 0; font-size:14px}
+.kv dt{color:var(--m)}.kv dd{margin:0; word-break:break-word}
+.time{font-size:12px; color:var(--m)}
+.empty{padding:24px 10px; text-align:center; color:var(--m)}
+.deny{max-width:420px; margin:60px auto; text-align:center}
+@media (min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+
+.login{max-width:380px; margin:12vh auto 0; padding:0 16px; text-align:center}
+.login input{margin:12px 0}
+.proof{display:block; margin-top:8px; width:96px; height:auto; border:2px solid var(--o); border-radius:8px; cursor:zoom-in}
+.zoom{position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:rgba(0,0,0,.9); cursor:zoom-out}
+.zoom img{max-width:100%; max-height:100%; border-radius:8px}
+[hidden]{display:none !important}
+</style></head><body>
+<div class="login" id="login"><div><span class="brand">FARTOPIA</span><span class="sub">ADMIN</span></div>
+<p style="color:var(--m)">Masukkan kunci admin untuk membuka panel pesanan.</p>
+<input id="key" type="password" autocomplete="current-password" placeholder="Kunci admin" aria-label="Kunci admin">
+<button class="btn" id="go" type="button">Masuk</button><div class="msg err" id="lerr" role="alert"></div></div>
+<div class="wrap" id="app" hidden>
+<div><span class="brand">FARTOPIA</span><span class="sub">ADMIN</span> <button class="btn ghost" id="out" type="button" style="float:right">Keluar</button></div>
+<div class="stats" id="stats"></div>
+<div class="card"><h2>Daftar pesanan</h2>
+<input id="q" type="search" placeholder="Cari GrowID, produk, kode, atau kontak" aria-label="Cari pesanan">
+<div class="tabs" id="tabs"></div><div id="list"></div><div class="msg err" id="err" role="alert"></div></div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var ST=['baru','diproses','selesai','ditolak'],LB={baru:'Baru',diproses:'Diproses',selesai:'Selesai',ditolak:'Ditolak'};
+var KEY='',orders=[],filter='semua',query='',armed=null,timer=null;
+try{KEY=sessionStorage.getItem('ftk')||''}catch(e){}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function api(method,body){
+  return fetch('/api/orders',{method:method,headers:{'x-admin-key':KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){
+    if(r.status===401)throw new Error('auth');
+    return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'gagal');return j})});
+}
+function stats(){
+  var c={baru:0,diproses:0,selesai:0},sum=0;
+  orders.forEach(function(o){if(c[o.status]!=null)c[o.status]++;if(o.status==='selesai')sum+=o.harga||0});
+  var box=$('stats');box.textContent='';
+  [['Baru',c.baru],['Diproses',c.diproses],['Selesai',c.selesai],['Pendapatan',rp(sum)]].forEach(function(s){var d=h('div','stat');d.appendChild(h('b',null,s[1]));d.appendChild(h('span',null,s[0]));box.appendChild(d)});
+  document.title=(c.baru?'('+c.baru+') ':'')+'FarTopia Admin';
+}
+function tabs(){var box=$('tabs');box.textContent='';['semua'].concat(ST).forEach(function(k){var b=h('button','tab',k==='semua'?'Semua':LB[k]);b.type='button';b.setAttribute('aria-pressed',filter===k);b.onclick=function(){filter=k;tabs();list()};box.appendChild(b)})}
+function zoom(src){var z=h('div','zoom');var i=h('img');i.src=src;i.alt='Bukti bayar';z.appendChild(i);z.onclick=function(){z.remove()};document.body.appendChild(z)}
+function act(p){$('err').textContent='';p.then(load).catch(function(e){$('err').textContent='Gagal: '+e.message})}
+function list(){
+  var box=$('list');box.textContent='';var q=query.toLowerCase();
+  var rows=orders.filter(function(o){return(filter==='semua'||o.status===filter)&&(!q||[o.growid,o.produk,o.kontak,o.id].join(' ').toLowerCase().indexOf(q)>-1)});
+  if(!rows.length){box.appendChild(h('div','empty',orders.length?'Tidak ada pesanan yang cocok.':'Belum ada pesanan masuk.'));return}
+  rows.forEach(function(o){
+    var c=h('article','order s-'+o.status);
+    var top=h('div');top.appendChild(h('h3',null,o.produk));top.appendChild(h('span','price',' '+rp(o.harga)));c.appendChild(top);
+    var kv=h('dl','kv');
+    [['Kode',o.id],['GrowID',o.growid],['Kategori',o.kategori],['Bayar via',o.bayar],['Kontak',o.kontak],['Detail',o.extra],['Catatan',o.catatan]].forEach(function(p){if(p[1]&&p[1]!=='-'){kv.appendChild(h('dt',null,p[0]));kv.appendChild(h('dd',null,p[1]))}});
+    c.appendChild(kv);
+    c.appendChild(h('div','time',new Date(o.createdAt||0).toLocaleString('id-ID')));
+    if(typeof o.proof==='string'&&o.proof.indexOf('data:image/jpeg;base64,')===0){var im=h('img','proof');im.src=o.proof;im.alt='Bukti bayar, tekan untuk memperbesar';im.onclick=function(){zoom(o.proof)};c.appendChild(im)}
+    var row=h('div','row');
+    ST.forEach(function(s){if(s===o.status)return;var b=h('button','btn ghost','→ '+LB[s]);b.type='button';b.onclick=function(){act(api('PATCH',{key:o.key,status:s}))};row.appendChild(b)});
+    var d=h('button','btn ghost',armed===o.key?'Yakin hapus?':'Hapus');d.type='button';
+    d.onclick=function(){if(armed===o.key){armed=null;act(api('DELETE',{key:o.key}))}else{armed=o.key;list();setTimeout(function(){if(armed===o.key){armed=null;list()}},3000)}};
+    row.appendChild(d);c.appendChild(row);box.appendChild(c);
+  });
+}
+function load(){return api('GET').then(function(j){orders=j.orders||[];$('login').hidden=true;$('app').hidden=false;stats();tabs();list()})}
+function enter(){
+  KEY=$('key').value||KEY;$('lerr').textContent='';
+  load().then(function(){try{sessionStorage.setItem('ftk',KEY)}catch(e){}if(!timer)timer=setInterval(function(){load().catch(function(){})},15000)})
+  .catch(function(e){$('login').hidden=false;$('app').hidden=true;$('lerr').textContent=e.message==='auth'?'Kunci admin salah.':'Gagal memuat: '+e.message});
+}
+$('go').onclick=enter;$('key').onkeydown=function(e){if(e.key==='Enter')enter()};
+$('q').oninput=function(){query=this.value;list()};
+$('out').onclick=function(){try{sessionStorage.removeItem('ftk')}catch(e){}KEY='';location.reload()};
+if(KEY)enter();
+})();
+</script></body></html>
